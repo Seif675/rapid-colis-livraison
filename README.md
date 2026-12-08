@@ -166,7 +166,80 @@ Un `Semaphore(1)` sert de **mutex** autour de chaque modification.
 
 ---
 
-## 5. Test de cohérence
+## 5. Mode démonstration : SANS / AVEC synchronisation
+
+Le bouton violet **Mode démonstration** ouvre une fenêtre qui **prouve par la mesure** pourquoi la synchronisation est nécessaire.
+Le même scénario (4 utilisateurs × 50 colis, 3 livreurs, 2 véhicules) est exécuté sur deux implémentations du même tampon ;
+seul le tampon change, le reste du code est identique.
+
+![Mode démonstration](docs/demo.png)
+
+### Design
+
+```
+src/main/java/livraison/demo/
+├── service/GestionnaireColis.java    Interface : nouvelId(), enregistrer(), prendre(), nbEnAttente()...
+├── service/GestionnaireNonSafe.java  Volontairement SANS verrou (ArrayList, int++, tester-puis-agir)
+├── service/GestionnaireSafe.java     Moniteur (verrou privé + wait/notifyAll), AtomicInteger, Semaphore(N)
+├── service/Verificateur.java         Détecteur de bugs indépendant (AtomicInteger, ConcurrentHashMap)
+├── service/Mesure.java               Résultat immuable d'une mesure (record)
+├── service/ScenarioDemo.java         Lance les threads, arrêt propre (volatile + interrupt + join)
+├── service/TestDemoConsole.java      Scénario de test en console
+└── ui/PanneauDemo.java               Fenêtre JavaFX (bascule, compteurs, voyant, Test x100)
+```
+
+- **GestionnaireNonSafe** ouvre exprès une fenêtre de concurrence (`Thread.sleep(1)`) entre la vérification et l'écriture,
+  pour que les bugs apparaissent à chaque exécution.
+- **Verificateur** ne dépend pas de la structure testée : il utilise uniquement `AtomicInteger` et `ConcurrentHashMap`,
+  et suit les colis **par objet** (pas par ID, puisque l'ID peut être faux). Il compte les doublons d'ID, les colis livrés
+  deux fois, les colis perdus et les exceptions attrapées (sans planter l'application).
+- Invariant affiché : **Enregistrés = Livrés + En attente + Perdus**, avec un voyant vert (respecté) ou rouge (violé).
+  Un colis non livré n'est déclaré « perdu » qu'à la fin de la démo, quand tous les livreurs ont vidé le tampon.
+- Toutes les mises à jour de l'interface passent par `Platform.runLater(...)` ; la démo et le test x100 tournent
+  dans des threads de fond, l'interface ne se fige jamais.
+
+### Problème → cause → solution
+
+| Problème observé (mode SANS) | Cause | Solution (mode AVEC) |
+|---|---|---|
+| Doublons d'ID | `prochainId++` = lire / ajouter / écrire, deux threads lisent la même valeur | `AtomicInteger.incrementAndGet()` : opération indivisible |
+| Colis livrés deux fois | « tester EN_ATTENTE » puis « passer EN_TRANSIT » n'est pas atomique | test et retrait dans le même bloc `synchronized (verrou)` |
+| Colis perdus / exceptions | `ArrayList` modifiée par plusieurs threads sans verrou | `LinkedList` protégée par un moniteur (verrou privé `final Object`) |
+| Livreur qui boucle sur une file vide | attente active | `while (file.isEmpty()) verrou.wait();` + `notifyAll()` |
+| Trop de véhicules en même temps | aucune limite | `Semaphore(2, true)` : `acquire()` puis `release()` dans un `finally` |
+| Threads qui ne s'arrêtent pas | drapeau lu depuis un cache | `volatile boolean actif` + `interrupt()` + `join(timeout)` |
+
+Choix de détail :
+- **verrou privé** (`private final Object verrou`) plutôt que `this`, une `String` littérale ou un `Integer` : personne d'autre ne peut le prendre ;
+- **`while` et pas `if`** autour de `wait()` : la condition est re-testée après chaque réveil ;
+- **`notifyAll()` et pas `notify()`** : producteurs et livreurs attendent sur le même verrou ;
+- **blocs `synchronized` courts** : la livraison (longue) se fait hors verrou ;
+- aucun `Thread.stop()`, `suspend()` ou `resume()` (obsolètes et dangereux).
+
+### Résultats mesurés (Test x100)
+
+| Mode | Exécutions fausses |
+|---|---|
+| SANS synchronisation | **100 / 100** (ex. 149 doublons d'ID, 194 colis livrés 2 fois, 2 perdus sur 200) |
+| AVEC synchronisation | **0 / 100** |
+
+Une exécution est **fausse** s'il y a au moins un doublon, une perte ou une erreur (un blocage détecté par `join(timeout)` compte comme erreur).
+
+### Scénario de test
+
+1. Lancer l'application, cliquer sur **Mode démonstration**.
+2. Mode **SANS synchronisation** → **Lancer la démo** : les compteurs Doublons d'ID, Livrés 2 fois (et souvent Perdus) passent au rouge, voyant **INVARIANT VIOLÉ**.
+3. Basculer sur **AVEC synchronisation** → **Lancer la démo** : tous les compteurs de bugs restent à 0 (vert), 200 livrés, voyant **INVARIANT RESPECTÉ**.
+4. **Test x100** (environ une minute) : `SANS : 100 / 100 exécutions fausses`, `AVEC : 0 / 100`.
+
+Version console, sans interface :
+```bash
+java -cp RapidColis.jar livraison.demo.service.TestDemoConsole 20
+```
+
+---
+
+## 6. Test de cohérence
 
 Avec 10 utilisateurs × 30 colis, 5 colis au guichet, 6 livreurs, 2 quais et un entrepôt de capacité 5,
 à vitesse ×40 : **305 colis enregistrés, 305 numéros uniques, 305 livrés**, entrepôt vide, 2 quais libres à la fin,
@@ -174,7 +247,7 @@ et tous les threads terminés après l'arrêt. Aucun colis perdu ni livré deux 
 
 ---
 
-## 6. Technologies
+## 7. Technologies
 - Java 17+
 - JavaFX 21 (interface graphique)
 - `java.util.concurrent.Semaphore`, `java.util.concurrent.atomic.AtomicInteger`

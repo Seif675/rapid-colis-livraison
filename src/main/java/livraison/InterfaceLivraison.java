@@ -47,6 +47,7 @@ public class InterfaceLivraison extends Application {
     private final Button btDemarrer = new Button("Démarrer");
     private final Button btPause = new Button("Pause");
     private final Button btArreter = new Button("Arrêter");
+    private final Button btDemo = new Button("Mode démonstration");
     private final Label lbStatut = new Label("Prêt. Choisissez les paramètres puis cliquez sur Démarrer.");
 
     // --- Entrepôt / quais / statistiques ---
@@ -140,14 +141,17 @@ public class InterfaceLivraison extends Application {
         btPause.setStyle("-fx-base: #f39c12; -fx-font-weight: bold;");
         btArreter.setStyle("-fx-base: #c0392b; -fx-font-weight: bold;");
         for (Button b : new Button[] { btDemarrer, btPause, btArreter }) {
-            b.setPrefWidth(120);
+            b.setPrefWidth(110);
         }
         btDemarrer.setOnAction(e -> demarrer());
         btPause.setOnAction(e -> basculerPause());
         btArreter.setOnAction(e -> arreter());
 
-        HBox boutons = new HBox(8, btDemarrer, btPause, btArreter);
-        boutons.setAlignment(Pos.CENTER_LEFT);
+        btDemo.setStyle("-fx-base: #8e44ad; -fx-font-weight: bold;");
+        btDemo.setOnAction(e -> ouvrirModeDemo());
+        HBox ligneBoutons = new HBox(8, btDemarrer, btPause, btArreter);
+        btDemo.setMaxWidth(Double.MAX_VALUE);
+        VBox boutons = new VBox(8, ligneBoutons, btDemo);
         HBox ligne = new HBox(24, params, boutons);
         ligne.setAlignment(Pos.CENTER_LEFT);
         lbStatut.setStyle("-fx-text-fill: #2c3e50; -fx-font-style: italic;");
@@ -331,6 +335,16 @@ public class InterfaceLivraison extends Application {
         }
         simulation.enregistrerDepuisGuichet(nom, cbDestination.getValue(), spPoids.getValue());
         tfExpediteur.clear();
+    }
+
+    /** Ouvre le "Mode démonstration" dans une fenêtre séparée (SANS / AVEC synchronisation). */
+    private void ouvrirModeDemo() {
+        livraison.demo.ui.PanneauDemo panneau = new livraison.demo.ui.PanneauDemo();
+        Stage fenetre = new Stage();
+        fenetre.setTitle("Mode démonstration - SANS / AVEC synchronisation");
+        fenetre.setScene(new Scene(panneau, 820, 600));
+        fenetre.setOnCloseRequest(e -> panneau.arreterTout());
+        fenetre.show();
     }
 
     private void majBoutons() {

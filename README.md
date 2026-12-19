@@ -2,6 +2,12 @@
 
 **Français** | [English](README_EN.md)
 
+![Java 17+](https://img.shields.io/badge/Java_17+-ED8B00?style=flat&logo=openjdk&logoColor=white)
+![JavaFX 21](https://img.shields.io/badge/JavaFX_21-1B4F8A?style=flat&logo=openjdk&logoColor=white)
+![Maven](https://img.shields.io/badge/Maven-C71A36?style=flat&logo=apachemaven&logoColor=white)
+
+**Que se passe-t-il quand plusieurs threads se partagent le même entrepôt ?** Sans synchronisation, 100 exécutions sur 100 sont fausses. Avec, aucune.
+
 ![Simulation : les colis passent de « En attente » à « Livré » en temps réel](docs/demo.gif)
 
 Projet du module **Programmation parallèle et concurrente** (groupe B).
@@ -258,3 +264,7 @@ et tous les threads terminés après l'arrêt. Aucun colis perdu ni livré deux 
 - Maven
 
 Rapport complet : [docs/Rapport_RapidColis.pdf](docs/Rapport_RapidColis.pdf)
+
+## Auteur
+
+Seif El Islam Elanes

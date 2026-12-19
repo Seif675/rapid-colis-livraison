@@ -2,6 +2,12 @@
 
 [Français](README.md) | **English**
 
+![Java 17+](https://img.shields.io/badge/Java_17+-ED8B00?style=flat&logo=openjdk&logoColor=white)
+![JavaFX 21](https://img.shields.io/badge/JavaFX_21-1B4F8A?style=flat&logo=openjdk&logoColor=white)
+![Maven](https://img.shields.io/badge/Maven-C71A36?style=flat&logo=apachemaven&logoColor=white)
+
+**What happens when several threads share the same warehouse?** Without synchronisation, 100 runs out of 100 are wrong. With it, none are.
+
 Java application that simulates an express parcel delivery service, inspired by the Tunisian Post's **Rapid-Poste**. Several users register parcels **at the same time**, drivers load and deliver them, and a **JavaFX** interface shows the state of every parcel in real time.
 
 ![Simulation: parcels go from waiting to delivered in real time](docs/demo.gif)
@@ -70,3 +76,7 @@ On Windows, you can also double-click `lancer.bat`.
 Java 17+, JavaFX 21, `java.util.concurrent`, Maven
 
 The detailed design choices are in the [French README](README.md) and the [report](docs/Rapport_RapidColis.pdf) (in French).
+
+## Author
+
+Seif El Islam Elanes

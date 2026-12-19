@@ -14,6 +14,12 @@ Java application that simulates an express parcel delivery service, inspired by 
 
 Project for the *Parallel and Concurrent Programming* course (group B), built with **threads**, **semaphores** and **monitors**.
 
+## Innovation
+
+- **Concurrency bugs become visible**: the same scenario runs with and without synchronisation, so you can see parcels lost or delivered twice.
+- **Proof, not promises**: an independent checker verifies every run, and the x100 test counts the errors.
+- **Live threads**: the interface shows the real state of each Java thread, the docks and the warehouse.
+
 ## Features
 
 - Concurrent parcel registration, with one thread per user and per manual entry

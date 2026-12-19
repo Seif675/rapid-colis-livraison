@@ -17,6 +17,12 @@ et une interface **JavaFX** affiche l'état de chaque colis en temps réel.
 
 Les trois outils de synchronisation demandés sont utilisés : **threads**, **sémaphores** et **moniteurs**.
 
+## Innovation
+
+- **Les bugs de concurrence deviennent visibles** : le même scénario tourne avec et sans synchronisation, et on voit les colis perdus ou livrés deux fois.
+- **Une preuve, pas une promesse** : un vérificateur indépendant contrôle chaque exécution, et le test x100 compte les erreurs.
+- **Les threads en direct** : l'interface montre l'état réel de chaque thread Java, les quais et l'entrepôt.
+
 ---
 
 ## 1. Fonctionnalités

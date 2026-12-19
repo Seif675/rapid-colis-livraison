@@ -1,5 +1,9 @@
 # Rapid Colis : simulation d'un système de livraison de colis
 
+**Français** | [English](README_EN.md)
+
+![Simulation : les colis passent de « En attente » à « Livré » en temps réel](docs/demo.gif)
+
 Projet du module **Programmation parallèle et concurrente** (groupe B).
 Application Java qui simule un service de livraison express de colis, inspiré de **Rapid-Poste** de la Poste Tunisienne :
 plusieurs utilisateurs enregistrent des colis **en même temps**, des livreurs les chargent et les livrent,
@@ -252,3 +256,5 @@ et tous les threads terminés après l'arrêt. Aucun colis perdu ni livré deux 
 - JavaFX 21 (interface graphique)
 - `java.util.concurrent.Semaphore`, `java.util.concurrent.atomic.AtomicInteger`
 - Maven
+
+Rapport complet : [docs/Rapport_RapidColis.pdf](docs/Rapport_RapidColis.pdf)
